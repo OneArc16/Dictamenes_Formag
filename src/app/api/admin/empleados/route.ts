@@ -237,7 +237,7 @@ export async function POST(req: Request) {
 
         // ✅ como tu schema soporta perfilId, puedes usar connect (seguro)
         ...(perfilId != null ? { perfil: { connect: { id: perfilId } } } : {}),
-        idSede,
+        ...(idSede != null ? { sede: { connect: { id: idSede } } } : {}),
 
         telefonos,
         direccion,
@@ -260,7 +260,7 @@ export async function POST(req: Request) {
             }
           : {}),
           tratamiento,
-      } as any,
+      },
       select: { id: true },
     });
 
