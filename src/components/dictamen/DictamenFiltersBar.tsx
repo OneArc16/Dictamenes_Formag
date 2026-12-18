@@ -309,17 +309,17 @@ export function DictamenFiltersBar({
             onToChange={onFechaHastaChange}
           />
 
-          {/* Documento docente */}
+          {/* Documento o nombre docente */}
           <div className="flex flex-col gap-1">
             <label className="text-[11px] font-medium text-slate-600">
-              Documento docente
+              Documento o nombre docente
             </label>
             <div className="relative">
               <input
                 type="text"
                 value={documento}
                 onChange={(e) => onDocumentoChange(e.target.value)}
-                placeholder="Buscar por documento"
+                placeholder="Buscar por documento o nombre"
                 className="h-10 w-full rounded-md border border-slate-300 bg-white px-3 text-xs text-slate-700 shadow-sm placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500/60"
               />
               <Search className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />

@@ -36,6 +36,26 @@ function buildNombreCompleto(persona: {
     .trim();
 }
 
+function buildDocenteSearchWhere(value: string): Prisma.UsuarioWhereInput {
+  const nameTerms = value.split(/\s+/).filter(Boolean);
+
+  return {
+    OR: [
+      { identificacion: { contains: value, mode: 'insensitive' } },
+      {
+        AND: nameTerms.map((term) => ({
+          OR: [
+            { primerNombre: { contains: term, mode: 'insensitive' } },
+            { segundoNombre: { contains: term, mode: 'insensitive' } },
+            { primerApellido: { contains: term, mode: 'insensitive' } },
+            { segundoApellido: { contains: term, mode: 'insensitive' } },
+          ],
+        })),
+      },
+    ],
+  };
+}
+
 export async function GET(req: Request) {
   try {
     const auth = await requireAdmisionesApi('dictamen.read');
@@ -68,11 +88,7 @@ export async function GET(req: Request) {
     }
 
     if (documento) {
-      and.push({
-        usuario: {
-          identificacion: { contains: documento, mode: 'insensitive' },
-        },
-      });
+      and.push({ usuario: buildDocenteSearchWhere(documento) });
     }
 
     const usarTodos = estadosSeleccionados.length === 0 || estadosSeleccionados.includes('TODOS');

@@ -4,6 +4,7 @@ export function getReopeningTargets(input: {
   pclClosed: boolean;
   canReopenOrigin: boolean;
   canReopenPcl: boolean;
+  tipoDictamen?: 'CALIFICACION' | 'RECALIFICACION' | null;
 }) {
   const targets: Array<'ORIGEN' | 'PCL'> = [];
 
@@ -18,7 +19,11 @@ export function getReopeningTargets(input: {
   if (
     input.pclClosed &&
     input.canReopenPcl &&
-    (input.flujoVersion === 'LEGACY' || input.originState === 'FINALIZADO')
+    (
+      input.flujoVersion === 'LEGACY' ||
+      input.originState === 'FINALIZADO' ||
+      input.tipoDictamen === 'RECALIFICACION'
+    )
   ) {
     targets.push('PCL');
   }

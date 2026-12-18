@@ -283,6 +283,20 @@ test('calcula reapertura sin ofrecer PCL mientras Origen está abierto', () => {
   );
 });
 
+test('permite reabrir PCL de una recalificación aunque Origen siga en borrador', () => {
+  assert.deepEqual(
+    getReopeningTargets({
+      flujoVersion: 'ORIGEN_PREVIO',
+      originState: 'BORRADOR',
+      pclClosed: true,
+      canReopenOrigin: false,
+      canReopenPcl: true,
+      tipoDictamen: 'RECALIFICACION',
+    }),
+    ['PCL'],
+  );
+});
+
 test('resuelve alcance por asignación o permiso transversal, no por nombre de rol', () => {
   assert.equal(
     hasCaseScope({ empleadoId: 7, permissions: ['formulario_origen.read'] }, 7),

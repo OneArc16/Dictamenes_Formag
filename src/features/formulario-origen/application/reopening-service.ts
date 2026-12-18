@@ -40,6 +40,7 @@ export async function getReopeningOptions(
     pclClosed: !record.estado,
     canReopenOrigin: auth.permissions.includes('formulario_origen.reopen'),
     canReopenPcl: auth.permissions.includes('dictamen.reopen'),
+    tipoDictamen: record.tipoDictamen,
   });
 
   const motives = await prisma.motivoReapertura.findMany({
@@ -101,6 +102,7 @@ export async function reopenDocument(
     pclClosed: !record.estado,
     canReopenOrigin: auth.permissions.includes('formulario_origen.reopen'),
     canReopenPcl: auth.permissions.includes('dictamen.reopen'),
+    tipoDictamen: record.tipoDictamen,
   });
   if (!targets.includes(input.objetivo)) {
     throw new ApplicationError(
