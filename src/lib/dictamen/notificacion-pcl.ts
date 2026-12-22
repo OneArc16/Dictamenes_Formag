@@ -1,5 +1,7 @@
 import { Prisma } from '@prisma/client';
 
+import sharp from 'sharp';
+
 import { prisma } from '@/lib/prisma';
 
 type DbClient = typeof prisma | Prisma.TransactionClient;
@@ -68,13 +70,40 @@ function guessFirmaMime(bytes: Buffer): string {
   return 'image/png';
 }
 
-function firmaToDataUrl(bytes: Uint8Array | null, mime?: string | null) {
+async function firmaToDataUrl(bytes: Uint8Array | null, mime?: string | null) {
   if (!bytes || bytes.byteLength === 0) return null;
 
   const buffer = Buffer.from(bytes);
-  const resolvedMime = mime || guessFirmaMime(buffer);
 
-  return `data:${resolvedMime};base64,${buffer.toString('base64')}`;
+  // react-pdf no decodifica algunos JPEG (p. ej. cabecera JFIF atípica) y omite la imagen en silencio.
+  // Se re-codifica a PNG limpio; si sharp falla se usa el binario original.
+  try {
+    // Escala de grises, recorte de márgenes y fondo transparente: el brillo se convierte en
+    // opacidad, de modo que solo queda el trazo (sin el gris del escaneo).
+    const { data, info } = await sharp(buffer)
+      .rotate()
+      .flatten({ background: '#ffffff' })
+      .grayscale()
+      .normalise()
+      .trim({ threshold: 40 })
+      .resize({ width: 600, withoutEnlargement: true })
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+
+    const rgba = Buffer.alloc(info.width * info.height * 4);
+    for (let i = 0; i < info.width * info.height; i++) {
+      const ink = 255 - data[i * info.channels];
+      rgba[i * 4 + 3] = ink < 50 ? 0 : Math.min(255, Math.round(((ink - 50) * 255) / 150));
+    }
+
+    const png = await sharp(rgba, { raw: { width: info.width, height: info.height, channels: 4 } })
+      .png()
+      .toBuffer();
+    return `data:image/png;base64,${png.toString('base64')}`;
+  } catch {
+    const resolvedMime = mime || guessFirmaMime(buffer);
+    return `data:${resolvedMime};base64,${buffer.toString('base64')}`;
+  }
 }
 
 export function resolveSedeIdFromDictamen(source: SedeSource): number | null {
@@ -196,7 +225,7 @@ export async function getNotificacionPclPorSede(
           telefonos: empleado.telefonos ?? null,
           tratamiento: empleado.tratamiento ?? null,
           firmaMime: empleado.firmaMime ?? null,
-          firmaSrc: firmaToDataUrl(empleado.firma, empleado.firmaMime),
+          firmaSrc: await firmaToDataUrl(empleado.firma, empleado.firmaMime),
         }
       : null,
   };

@@ -367,10 +367,11 @@ const styles = StyleSheet.create({
     lineHeight: 1.1,
   },
   signature: {
-    width: 104,
-    height: 22,
+    width: 130,
+    height: 40,
     objectFit: 'contain',
-    marginBottom: 2,
+    objectPositionX: 0,
+    marginBottom: 1,
   },
   signaturePlaceholder: {
     height: 22,
