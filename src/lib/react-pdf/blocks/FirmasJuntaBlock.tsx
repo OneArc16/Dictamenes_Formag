@@ -46,12 +46,12 @@ function Signer({ it }: { it?: JuntaMember }) {
     .join('  ');
 
   return (
-    <Td w={1} bg={TPL.white} px={8} py={6} valign="top" style={{ borderLeftWidth: 0 }}>
-      <View style={{ height: 48, justifyContent: 'center', alignItems: 'center' }}>
-        {it?.firmaSrc ? <Image src={it.firmaSrc} style={{ width: '90%', height: 46, objectFit: 'contain' }} /> : null}
+    <Td w={1} bg={TPL.white} px={8} py={4} valign="top" style={{ borderLeftWidth: 0 }}>
+      <View style={{ height: 38, justifyContent: 'center', alignItems: 'center' }}>
+        {it?.firmaSrc ? <Image src={it.firmaSrc} style={{ width: '90%', height: 36, objectFit: 'contain' }} /> : null}
       </View>
       <View style={{ marginTop: 2, borderBottomWidth: 1, borderBottomColor: TPL.ink }} />
-      <View style={{ marginTop: 3 }}>
+      <View style={{ marginTop: 2 }}>
         <T b size={7.5}>{formatNombreConTratamiento(it)}</T>
         {it?.especialidad ? <T b size={7.2}>{it.especialidad}</T> : null}
         {meta ? <T size={7}>{meta}</T> : null}
@@ -74,7 +74,7 @@ export default function FirmasJuntaBlock({ dictamen }: Props) {
       <View wrap={false}>
         <Bar bg={TPL.blue} size={8}>FIRMAS JUNTA MÉDICA</Bar>
         {rows.map((row, idx) => (
-          <Tr key={idx} minH={90} style={{ borderLeftWidth: BW }}>
+          <Tr key={idx} minH={76} style={{ borderLeftWidth: BW }}>
             {Array.from({ length: COLS }).map((_, j) => (
               <Signer key={j} it={row[j]} />
             ))}
